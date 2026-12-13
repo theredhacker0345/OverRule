@@ -1,0 +1,67 @@
+1
+00:00:00,000 --> 00:00:05,858
+Overrule turns a health insurance claim denial into a filing-ready appeal.
+
+2
+00:00:05,858 --> 00:00:11,400
+Then it attacks its own draft the way the payer will, before you file.
+
+3
+00:00:11,400 --> 00:00:15,449
+A denial is a ruling, and most people never appeal it.
+
+4
+00:00:15,449 --> 00:00:19,574
+The payer has the codes, the criteria and the deadline.
+
+5
+00:00:19,574 --> 00:00:22,800
+The patient has a letter and a browser tab.
+
+6
+00:00:22,800 --> 00:00:25,049
+Overrule is a five-step, browser-only agent.
+
+7
+00:00:25,049 --> 00:00:27,298
+Step one parses the denial without guessing.
+
+8
+00:00:27,298 --> 00:00:30,723
+Step two grounds the code in a knowledge base of twenty-four codes.
+
+9
+00:00:30,723 --> 00:00:32,323
+Step three drafts the appeal.
+
+10
+00:00:32,323 --> 00:00:34,200
+Step four builds the records checklist.
+
+11
+00:00:34,200 --> 00:00:41,659
+Step five: a hostile reviewer on the plan's side returns a verdict, a strength score and graded objections, each with the fix that removes it.
+
+12
+00:00:41,659 --> 00:00:45,600
+Every result is labelled grounded in the knowledge base, or model reasoned.
+
+13
+00:00:45,600 --> 00:00:47,708
+Everything runs in your browser.
+
+14
+00:00:47,708 --> 00:00:54,495
+Bring your own Gemini, OpenAI or Anthropic key, or download a small model and run it locally on WebGPU.
+
+15
+00:00:54,495 --> 00:00:57,000
+No backend, no accounts, no analytics.
+
+16
+00:00:57,000 --> 00:01:01,872
+Try the live demo at over-rule dot vercel dot app.
+
+17
+00:01:01,872 --> 00:01:08,500
+Source code at github dot com slash theredhacker0345 slash OverRule.

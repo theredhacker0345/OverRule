@@ -1,5 +1,7 @@
 # Overrule
 
+![Overrule — turn a denial into a filing-ready appeal](cover.png)
+
 **Turn a health-insurance claim denial into a filing-ready appeal — then let the payer's side of the
 table try to refuse it.**
 
