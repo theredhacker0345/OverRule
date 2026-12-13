@@ -41,6 +41,20 @@ decisions behind them are explained below.
 
 ---
 
+## Alignment with the judging criteria
+
+The event scores four criteria equally. This table points to evidence that can be checked in the
+repository or the live demo, rather than to claims about the project.
+
+| Criterion | What is evidenced here |
+| --- | --- |
+| **Application of technology (25%)** | Five independently schema-constrained calls, a 24-entry retrieval layer, three cloud providers behind one interface, a lazily loaded WebGPU model, JSON repair, and a static deployment with no backend. See [`src/lib/ai.ts`](src/lib/ai.ts), [`src/lib/providers/`](src/lib/providers/), [`src/lib/webllm.ts`](src/lib/webllm.ts) and [`src/data/reasonCodes.ts`](src/data/reasonCodes.ts). |
+| **Presentation (25%)** | A working browser demo, a 6-slide deck, a 69-second narrated and captioned video, a hand-authored cover, in-app disclosure pages, and a README that documents limits as carefully as features. |
+| **Business value (25%)** | A high-stakes, deadline-driven document task with a clear user, a defined workflow and plausible distribution paths — detailed in [Who this is for](#who-this-is-for). |
+| **Originality (25%)** | The fifth call is an adversarial reviewer working from the payer's criteria, not another supportive draft. Every result is labelled as knowledge-base-grounded or model-reasoned, so the agent never hides uncertainty. |
+
+---
+
 ## Submission
 
 | Item | Link |
@@ -72,6 +86,38 @@ Specifically:
   step counts had drifted during the compressed build.
 
 This is normal post-submission housekeeping for a link-based submission, not a change to the judged scope.
+
+---
+
+## Who this is for
+
+**Primary user.** A patient or family member who has just received an insurance denial, has a filing
+deadline, and does not know which code was used, what evidence matters, or how to structure the appeal.
+
+**Why now.** A denial starts a deadline-driven document workflow. Today it is handled either by the
+patient alone, with a generic chatbot, or through paid advocacy and legal services. The first two are
+ungrounded; the third is expensive and slow.
+
+**What Overrule changes.** It turns the denial into a structured case: decoded reason, drafted letter,
+evidence checklist, and an adversarial review that exposes weak passages before filing. The user keeps
+control of every fact — bracketed placeholders force missing information to be filled by a human.
+
+**Where value accrues.** Direct-to-consumer per appeal; employer and broker benefit tools; provider
+revenue-cycle teams handling high denial volumes. These are distribution hypotheses, not claims of
+traction: the prototype has no users and no revenue.
+
+**Alternatives and the difference.** Generic chat assistants produce fluent letters without knowing the
+payer's reason codes. Static templates cannot adapt to the denial. Legal services can appeal well but
+cost far more. Overrule's difference is the combination of curated grounding, an adversarial stress test,
+and a local path that keeps the letter on the device.
+
+### Review in five minutes
+
+1. Open the [live demo](https://over-rule.vercel.app/) and press **Load sample**.
+2. Open **AI options** to see cloud versus local, then press **Build appeal**.
+3. Press **Run adverse review** and inspect the graded objections and rewrite.
+4. Read [`src/data/reasonCodes.ts`](src/data/reasonCodes.ts) for the grounding layer.
+5. Watch the [captioned video](demo-presentation.mp4) or skim the [deck](slides/Overrule-Pitch.pdf).
 
 ---
 
