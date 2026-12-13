@@ -6,6 +6,7 @@
 [![Build time](https://img.shields.io/badge/Built%20in-%F0%9F%9A%80%202%20hours-a8452a)](#built-in-two-hours)
 [![Stack](https://img.shields.io/badge/Stack-Vite%20%7C%20React%20%7C%20TypeScript-3178c6?logo=typescript&logoColor=white)](#stack)
 [![Hackathon](https://img.shields.io/badge/Agent%20Stack%2048-AI%20Agents%20%26%20Tools-4F46E5)](https://lablab.build/ai-hackathons/agent-stack-48-ai-agents-hackathon)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue?logo=apache)](LICENSE)
 
 **Turn a health-insurance claim denial into a filing-ready appeal — then let the payer's own reviewer try to refuse it.**
 
@@ -298,6 +299,8 @@ tile with an arrow driven up through the payer's ruling line, whose left half is
 ## Project structure
 
 ```
+LICENSE                          Apache-2.0 license text
+NOTICE                           Attribution notice
 cover.png                        Submission cover image
 demo-presentation.mp4            Narrated and captioned video presentation
 captions.srt                     Standalone subtitles for the video
@@ -357,6 +360,13 @@ src/data/sampleDenial.ts         Sample denial for the Load sample button
 - Payer-specific rules and appeal addresses
 - A second review pass scored against the first
 - A small server proxy so OpenAI- and Anthropic-class keys can be offered safely on a hosted deployment
+
+---
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE) for the full text and [NOTICE](NOTICE) for attribution.
+Copyright 2026 theredhacker0345.
 
 ---
 
