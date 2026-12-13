@@ -13,7 +13,7 @@ It runs entirely in your browser: Vite, React and one model call per step — on
 key you supply, or on a small model you download into the page in one click and run on your own GPU.
 No backend in either case.
 
-**Live demo:** https://over-rule.vercel.app/ · **Source:** https://github.com/theredhacker0345/OverRule
+**Live demo:** https://over-rule.vercel.app/ · **Source:** https://github.com/theredhacker0345/OverRule · **Video presentation:** [`demo-presentation.mp4`](demo-presentation.mp4) · **Slide deck:** [`slides/Overrule-Pitch.pdf`](slides/Overrule-Pitch.pdf)
 
 ---
 
