@@ -65,8 +65,9 @@ Specifically:
   for the entire review window.
 - The final cover image and captioned video were placed in the repo so the linked presentation assets
   match the files submitted to the platform.
-- A deployment configuration issue was resolved by making the Vercel build settings explicit in
-  [`vercel.json`](vercel.json). The live URL was verified to serve the same production bundle as `main`.
+- An unused GitHub Pages workflow (which failed because Pages was not enabled on the repository) was
+  removed, and the Vercel build settings were made explicit in [`vercel.json`](vercel.json). The live URL
+  was verified to serve the same production bundle as `main`.
 - README corrections brought the documentation in line with the code — provider names, file paths and
   step counts had drifted during the compressed build.
 
