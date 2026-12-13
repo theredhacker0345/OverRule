@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, serif;
+
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-contrast: var(--primary-contrast);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+
+  --animate-fade-up: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-rise: rise 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-stamp: stamp 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-meter: meter 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes stamp {
+    0% {
+      opacity: 0;
+      transform: rotate(-7deg) scale(1.35);
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(-7deg) scale(1);
+    }
+  }
+
+  @keyframes meter {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* ------------------------------- white + cream ------------------------------ */
+
+:root {
+  color-scheme: light;
+  --bg: #f8f5ef;
+  --surface: #ffffff;
+  --raised: #f3ede2;
+  --line: #e7dfd2;
+  --text: #1d1915;
+  --muted: #6e6559;
+  --primary: #1f1a15;
+  --primary-hover: #332b22;
+  --primary-soft: #f0e9dc;
+  --primary-contrast: #fdfaf4;
+  --accent: #a8452a;
+  --accent-soft: #f7e9e1;
+  --ok: #2f6b3f;
+  --warn: #96620f;
+  --err: #a8281c;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #14100c;
+  --surface: #1c1712;
+  --raised: #251f18;
+  --line: #352c22;
+  --text: #f4efe5;
+  --muted: #a99f8e;
+  --primary: #f4efe5;
+  --primary-hover: #ffffff;
+  --primary-soft: #2a231b;
+  --primary-contrast: #17120d;
+  --accent: #e0895f;
+  --accent-soft: #33231a;
+  --ok: #7fc08c;
+  --warn: #e0ab52;
+  --err: #ef8a7c;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Warm light off the page — cream and clay, never a blue cast. */
+.app-bg {
+  background-image:
+    radial-gradient(56rem 28rem at 90% -10%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 68%),
+    radial-gradient(44rem 26rem at 2% 2%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.625rem 1rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 150ms ease-out,
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    opacity 150ms ease-out;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-contrast);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.field {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  transition: border-color 150ms ease-out;
+}
+
+.field::placeholder {
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
+}
+
+.field:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A filing-stamp treatment for the reviewer's verdict. */
+.stamp {
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  letter-spacing: 0.14em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
