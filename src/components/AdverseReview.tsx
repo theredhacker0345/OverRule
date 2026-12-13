@@ -250,9 +250,11 @@ interface AdverseReviewProps {
   config: AiConfig;
   context: ReviewContext;
   draft: DraftLike;
+  /** Lets the parent show this pass on the shared five-step progress rail. */
+  onStatusChange?: (status: Status) => void;
 }
 
-export function AdverseReview({ config, context, draft }: AdverseReviewProps) {
+export function AdverseReview({ config, context, draft, onStatusChange }: AdverseReviewProps) {
   const [status, setStatus] = useState<Status>("idle");
   const [review, setReview] = useState<ReviewResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -260,6 +262,10 @@ export function AdverseReview({ config, context, draft }: AdverseReviewProps) {
   const [revision, setRevision] = useState<RevisionResult | null>(null);
 
   const running = status === "running" || revisionStatus === "running";
+
+  useEffect(() => {
+    onStatusChange?.(status);
+  }, [status, onStatusChange]);
 
   async function runReview() {
     const blocked = blockedReason(config);
@@ -396,35 +402,46 @@ export function AdverseReview({ config, context, draft }: AdverseReviewProps) {
         {status === "done" && review && verdict && (
           <div className="space-y-5">
             {/* decision */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-              {verdict && (
-                <span
-                  className={`stamp animate-stamp inline-block px-3 py-1.5 text-xs font-bold uppercase ${verdict.color}`}
-                >
-                  {verdict.label}
-                </span>
-              )}
-              <div className="min-w-[13rem] flex-1">
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted">
-                    Survives hostile review
-                  </p>
-                  <p className={`text-sm font-semibold tabular-nums ${strength.text}`}>{score}/100</p>
-                </div>
-                <div
-                  className="mt-2 h-2 overflow-hidden rounded-full bg-raised"
-                  role="progressbar"
-                  aria-valuenow={score}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label="How well the draft survives hostile review, out of 100"
-                >
+            <div className="rounded-xl border border-line bg-raised/50 p-4">
+              <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted">
+                The plan's decision on this draft
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-4">
+                {verdict && (
+                  <span
+                    className={`stamp animate-stamp inline-block shrink-0 px-3 py-1.5 text-xs font-bold uppercase ${verdict.color}`}
+                  >
+                    {verdict.label}
+                  </span>
+                )}
+                <div className="min-w-[12rem] flex-1">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted">
+                      Survives hostile review
+                    </p>
+                    <p className={`text-sm font-semibold tabular-nums ${strength.text}`}>{score}/100</p>
+                  </div>
                   <div
-                    className={`h-full origin-left animate-meter rounded-full ${strength.bar}`}
-                    style={{ width: `${score}%` }}
-                  />
+                    className="mt-2 h-2 overflow-hidden rounded-full bg-raised"
+                    role="progressbar"
+                    aria-valuenow={score}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuetext={`${score} out of 100. ${strength.note}`}
+                    aria-label="How well the draft survives hostile review, out of 100"
+                  >
+                    <div
+                      className={`h-full origin-left animate-meter rounded-full ${strength.bar}`}
+                      style={{ width: `${score}%` }}
+                    />
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <p className="text-xs text-muted">{strength.note}</p>
+                    <p className="text-[0.625rem] uppercase tracking-wide text-muted">
+                      0 · refused — 100 · unrefusable
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1.5 text-xs text-muted">{strength.note}</p>
               </div>
             </div>
 

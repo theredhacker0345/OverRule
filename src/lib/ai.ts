@@ -103,9 +103,10 @@ async function runCloud<T>(config: AiConfig, request: StructuredRequest): Promis
   const blocked = blockedReason(config);
   if (blocked) throw new AiError(blocked);
 
-  const provider = cloudProvider(config.provider as CloudProviderId);
-  const apiKey = config.keys[config.provider].trim();
-  const model = config.models[config.provider].trim();
+  const providerId = config.provider as CloudProviderId;
+  const provider = cloudProvider(providerId);
+  const apiKey = config.keys[providerId].trim();
+  const model = config.models[providerId].trim();
   const jsonSchema = toJsonSchema(request.schema) as Record<string, unknown>;
 
   try {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AdverseReview } from "./components/AdverseReview";
 import { AIPage } from "./components/AIPage";
 import { AISettings } from "./components/AISettings";
@@ -390,6 +390,85 @@ function StatusDot({ status }: { status: StepStatus }) {
   );
 }
 
+function StatusLabel({ status }: { status: StepStatus }) {
+  if (status === "pending") return null;
+  const styles = {
+    running: "bg-primary-soft text-primary",
+    done: "bg-ok/15 text-ok",
+    error: "bg-err/15 text-err",
+  } as const;
+  const text = { running: "Working", done: "Done", error: "Failed" } as const;
+  return (
+    <span className={`shrink-0 rounded-md px-2 py-0.5 text-[0.6875rem] font-semibold ${styles[status]}`}>
+      {text[status]}
+    </span>
+  );
+}
+
+/** A compact rail covering all five passes, so progress is visible even while
+    a step is still thinking. Collapses cleanly on narrow screens. */
+function StepProgress({ items }: { items: { label: string; status: StepStatus }[] }) {
+  const done = items.filter((item) => item.status === "done").length;
+  const active = items.find((item) => item.status === "running");
+
+  return (
+    <nav className="card mb-4 px-4 py-3.5 sm:px-5" aria-label="Appeal progress">
+      <div className="flex items-start">
+        {items.map((item, i) => {
+          const isDone = item.status === "done";
+          const isRunning = item.status === "running";
+          const isError = item.status === "error";
+          return (
+            <div key={item.label} className="flex min-w-0 flex-1 items-start last:flex-none">
+              <div className="flex w-14 shrink-0 flex-col items-center gap-1 text-center sm:w-20">
+                <span
+                  aria-hidden="true"
+                  className={`grid h-7 w-7 place-items-center rounded-full text-xs font-semibold ${
+                    isDone
+                      ? "bg-primary text-primary-contrast"
+                      : isRunning
+                        ? "bg-primary-soft text-primary ring-2 ring-primary/20"
+                        : isError
+                          ? "bg-err text-white"
+                          : "border border-line bg-surface text-muted"
+                  }`}
+                >
+                  {isDone ? (
+                    <Icon path={ICONS.check} className="h-3.5 w-3.5" />
+                  ) : isError ? (
+                    "!"
+                  ) : (
+                    i + 1
+                  )}
+                </span>
+                <span
+                  className={`w-full text-balance text-[0.625rem] font-medium leading-tight sm:text-xs ${
+                    isDone || isRunning ? "text-ink" : "text-muted"
+                  }`}
+                >
+                  {item.label}
+                </span>
+              </div>
+              {i < items.length - 1 && (
+                <span aria-hidden="true" className="mt-3 h-0.5 min-w-1 flex-1 rounded-full bg-line">
+                  <span
+                    className={`block h-full rounded-full bg-primary transition-[width] duration-500 ${isDone ? "w-full" : "w-0"}`}
+                  />
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p className="sr-only">
+        {active
+          ? `Step ${done + 1} of ${items.length}, ${active.label}, in progress.`
+          : `${done} of ${items.length} steps complete.`}
+      </p>
+    </nav>
+  );
+}
+
 function Detail({ label, value }: { label: string; value?: string | null }) {
   if (!filled(value)) return null;
   return (
@@ -447,6 +526,15 @@ export default function App() {
   const [progress, setProgress] = useState<LocalProgress | null>(null);
   const [aiOpen, setAiOpen] = useState(true);
   const [hydrated, setHydrated] = useState(false);
+  const [reviewStatus, setReviewStatus] = useState<StepStatus>("pending");
+
+  /* Report the fifth step's status back up so the progress rail covers the
+     whole loop, not just the four build steps. */
+  const onReviewStatus = useCallback(
+    (status: "idle" | "running" | "done" | "error") =>
+      setReviewStatus(status === "idle" ? "pending" : status),
+    [],
+  );
 
   /* Restore the saved choices: provider, keys and models. `hydrated` stops the
      save below from running before the restore has landed and clearing them. */
@@ -522,6 +610,7 @@ export default function App() {
 
     setError(null);
     setSteps(IDLE_STATE);
+    setReviewStatus("pending");
     setRunning(true);
 
     /* A local run fetches its weights on first use — that progress lands here. */
@@ -746,13 +835,22 @@ export default function App() {
 
           {/* ----------------------------- results ----------------------------- */}
           <section className="space-y-4" aria-live="polite" aria-busy={running}>
+            {hasStarted && (
+              <StepProgress
+                items={[
+                  ...STEPS.map((step) => ({ label: step.label, status: steps[step.id].status })),
+                  { label: "Adverse review", status: reviewStatus },
+                ]}
+              />
+            )}
+
             {!hasStarted && (
               <div className="card flex flex-col items-start gap-3 p-6">
                 <BrandMark className="h-10 w-10" />
                 <h2 className="text-base font-semibold">Nothing to appeal yet</h2>
                 <p className="max-w-md text-sm leading-relaxed text-muted">
                   Paste a denial letter on the left and press <strong className="text-ink">Build appeal</strong>.
-                  The agent works in four steps and leaves you with a letter you can file plus the
+                  The agent works in five steps and leaves you with a letter you can file plus the
                   records you still need to chase.
                 </p>
                 <p className="text-xs text-muted">
@@ -781,9 +879,7 @@ export default function App() {
                       </h2>
                       <p className="mt-0.5 text-xs text-muted">{blurb}</p>
                     </div>
-                    {state.status === "running" && (
-                      <span className="shrink-0 pt-1 text-xs font-medium text-primary">working…</span>
-                    )}
+                    <StatusLabel status={state.status} />
                   </header>
 
                   <div className="px-5 py-4">
@@ -854,10 +950,20 @@ export default function App() {
                             </span>
                           )}
                           <span
-                            className="rounded-md bg-raised px-2 py-0.5 text-xs text-muted"
-                            title="Whether the reason-code knowledge base had a matching entry"
+                            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${
+                              ground.groundedInKb ? "bg-ok/15 text-ok" : "bg-warn/15 text-warn"
+                            }`}
+                            title={
+                              ground.groundedInKb
+                                ? "A curated knowledge-base entry matched this code and was treated as authoritative."
+                                : "No curated entry matched this code — this reading is the model's own reasoning from the payer's wording, not a verified code definition."
+                            }
                           >
-                            {ground.groundedInKb ? "grounded in KB" : "model-reasoned"}
+                            <Icon
+                              path={ground.groundedInKb ? ICONS.check : ICONS.spark}
+                              className="h-3 w-3"
+                            />
+                            {ground.groundedInKb ? "KB-verified code" : "Model reasoning · no KB match"}
                           </span>
                         </div>
 
@@ -979,6 +1085,7 @@ export default function App() {
               <AdverseReview
                 config={config}
                 draft={draft}
+                onStatusChange={onReviewStatus}
                 context={{
                   payer: parsed?.payer,
                   claimNumber: parsed?.claimNumber,

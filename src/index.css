@@ -108,12 +108,24 @@
   --err: #ef8a7c;
 }
 
+html {
+  /* Anchor links (#how, #ai-settings) glide instead of jumping. Overridden
+     below when the visitor asks for reduced motion. */
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text);
 }
 
 /* Warm light off the page — cream and clay, never a blue cast. */
@@ -128,6 +140,15 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+/* Whole option cards are label-wrapped radios; make the selected card as
+   obvious to a keyboard user as it is to a mouse user. */
+label:focus-within,
+.btn:focus-visible,
+.field:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .card {
@@ -221,10 +242,20 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* Loaders must still read as "busy" once motion is gone. */
+  .spin {
+    opacity: 0.7;
   }
 }

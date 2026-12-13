@@ -9,9 +9,11 @@ plus the list of records you still need to chase before the deadline. Then **Adv
 re-reads that draft as the plan's own appeals reviewer, instructed to find every defensible reason
 to uphold the denial, scores how well the letter survives, and names what has to change.
 
-It runs entirely in your browser: Vite, React and one model call per step — on Google's Gemini with a
+It runs entirely in your browser: Vite, React and one model call per step — on a cloud provider (Gemini, OpenAI or Anthropic) with a
 key you supply, or on a small model you download into the page in one click and run on your own GPU.
 No backend in either case.
+
+**Live demo:** https://over-rule.vercel.app/ · **Source:** https://github.com/theredhacker0345/OverRule
 
 ---
 
@@ -102,7 +104,7 @@ JSON out, and nothing leaving the device.** What we compared:
 | Transformers.js / ONNX Runtime Web — passed over | Runs browser models well, but you assemble the chat template, quantisation and sampling yourself, and the small ONNX models we tried held a written brief worse than the WebLLM builds of the same size. |
 | Ollama / LM Studio — passed over | The best model choice and speed, but it is a desktop install behind a local server. It cannot be a one-click download in a browser tab. |
 | Chrome's built-in Prompt API (Gemini Nano) — passed over | Nothing to download, but Chrome-only, gated behind an origin trial, and no control over the model. |
-| OpenAI / Anthropic-class APIs — not wired up | Their keys authorise billable calls, so they must never sit in a page anyone can open devtools on. Adding them means adding a small server proxy first. |
+| OpenAI / Anthropic APIs — wired up (bring your own key) | Supported as cloud providers alongside Gemini. Their keys authorise billable calls and are kept in this browser's `localStorage` — fine for personal use, but put them behind a small server proxy before hosting for other people with a key you own. |
 
 ### The model you can download
 
@@ -161,6 +163,14 @@ Then:
 npm run build      # production bundle into dist/
 npm run preview    # serve the built bundle
 ```
+
+### Deployment
+
+The production build is deployed at **https://over-rule.vercel.app/**. It is a fully static
+Vite build — no server, no environment variables and no build-time secrets are required.
+Any static host works: connect the repository to Vercel and keep the default Vite settings,
+or upload `dist/` directly. Asset paths are relative (`base: './'`) and navigation uses hash
+routes, so no SPA rewrite rules are needed.
 
 ---
 
@@ -229,7 +239,7 @@ espresso tile, cream strokes and a clay half-line.
 index.html                       Fonts, favicon, theme colour, mount point
 public/icon.svg                  Hand-authored brand mark (also the favicon)
 src/main.tsx                     React entry
-src/App.tsx                      The four-step loop, prompts, JSON schemas, chrome, nav and hash routes
+src/App.tsx                      The five-step loop, prompts, JSON schemas, chrome, nav and hash routes
 src/components/AIPage.tsx        The #/ai page — cloud vs local, the research, every model, the settings
 src/components/AISettings.tsx    Provider picker, Gemini key field, local model cards and downloads
 src/components/AdverseReview.tsx Step 5 — hostile reviewer prompt, schemas, verdict, meter, findings
@@ -240,12 +250,15 @@ src/lib/ai.ts                    The single door for both brains: schemas, JSON 
 src/lib/webllm.ts                WebGPU probe, model loading, download progress, cache, local calls
 src/lib/models.ts                The local model catalogue, checked against WebLLM's prebuilt list
 src/lib/errors.ts                One error type and one human-message path for every model call
-src/lib/gemini.ts                Gemini REST client with structured-output schemas
+src/lib/providers/google.ts      Gemini REST client with structured-output schemas
+src/lib/providers/openai.ts      OpenAI REST client with structured-output schemas
+src/lib/providers/anthropic.ts   Anthropic REST client with structured-output schemas
+src/lib/providers/index.ts       Provider registry — add a cloud here
 src/data/reasonCodes.ts          The curated knowledge base (24 codes)
 src/data/sampleDenial.ts         Sample denial letter for the "Load sample" button
 ```
 
-`docs/prd.md` (docs volume) holds the original product spec.
+The original product spec lives outside this repository. To add another cloud provider, implement the `CloudProvider` interface in `src/lib/providers/types.ts` and register it in `src/lib/providers/index.ts`.
 
 ---
 

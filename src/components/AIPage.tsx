@@ -42,12 +42,12 @@ interface Compared {
 
 const RESEARCH: Compared[] = [
   {
-    name: "Google Gemini 2.5 Flash",
+    name: "Google Gemini",
     chosen: true,
     where: "Google's servers, called straight from the browser",
     needs: "Your own API key, stored in this browser",
     verdict:
-      "Chosen for cloud. Structured output with a schema, a long context that swallows a full denial notice, and a free tier. It is the only cloud provider wired up, because it is the only one that will accept a browser-side key.",
+      "The default cloud pick: structured output with a schema, a long context that swallows a full denial notice, and a free tier. OpenAI and Anthropic are wired up alongside it — all three cloud providers use the same bring-your-own-key model.",
   },
   {
     name: "MLC WebLLM (local)",
@@ -82,12 +82,12 @@ const RESEARCH: Compared[] = [
       "Passed over for now. Attractive — nothing to download — but it is Chrome-only, gated, and gives no control over the model, so it cannot be the option we promise everyone.",
   },
   {
-    name: "OpenAI, Anthropic and friends",
-    chosen: false,
-    where: "Their servers",
-    needs: "A secret key that must never reach a browser",
+    name: "OpenAI and Anthropic (Claude)",
+    chosen: true,
+    where: "Their servers, called straight from the browser",
+    needs: "Your own API key per provider, stored in this browser",
     verdict:
-      "Not wired up. Those keys authorise billable calls, so they belong behind a server, not in a page anyone can open devtools on. Adding them means adding a small proxy function first — a job for a later version, not a key in local storage.",
+      "Supported with bring-your-own-key, just like Gemini. Pick either one in the settings, paste its key and choose a model from that provider's own live list. The key authorises billable calls, so treat it like a password and use local models if you would rather not share one with this page.",
   },
 ];
 
@@ -107,9 +107,10 @@ export function AIPage({
         Two brains, and you pick which one reads your denial.
       </h1>
       <p className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed text-muted">
-        Overrule can think in the cloud with your own Gemini key, or entirely on your own machine with
-        a small model downloaded into this browser. Neither one changes the five steps — only the
-        sharpness of the drafts and where your letter physically goes.
+        Overrule can think in the cloud with a provider you choose — Gemini, OpenAI or Anthropic, on
+        a key you supply — or entirely on your own machine with a small model downloaded into this
+        browser. The choice does not change the five steps, only the sharpness of the drafts and where
+        your letter physically goes.
       </p>
 
       <div className="mt-8 flex flex-wrap gap-2">
@@ -127,10 +128,15 @@ export function AIPage({
         <h2 id="compare-heading" className="text-sm font-semibold">
           Side by side
         </h2>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[38rem] border-collapse text-sm">
+        <div
+          className="mt-4 overflow-x-auto rounded-lg"
+          role="region"
+          aria-label="Cloud and local provider comparison, scrollable"
+          tabIndex={0}
+        >
+          <table className="w-full min-w-[52rem] border-collapse text-sm">
             <caption className="sr-only">
-              Comparison of cloud and local model options for running Overrule
+              Comparison of the three cloud providers and the local model for running Overrule
             </caption>
             <thead>
               <tr className="border-b border-line text-left">
@@ -138,7 +144,13 @@ export function AIPage({
                   &nbsp;
                 </th>
                 <th scope="col" className="py-2 pr-4 text-xs font-semibold uppercase tracking-wider text-muted">
-                  Gemini in the cloud
+                  Gemini (cloud)
+                </th>
+                <th scope="col" className="py-2 pr-4 text-xs font-semibold uppercase tracking-wider text-muted">
+                  OpenAI (cloud)
+                </th>
+                <th scope="col" className="py-2 pr-4 text-xs font-semibold uppercase tracking-wider text-muted">
+                  Claude (cloud)
                 </th>
                 <th scope="col" className="py-2 text-xs font-semibold uppercase tracking-wider text-muted">
                   Local model
@@ -147,21 +159,23 @@ export function AIPage({
             </thead>
             <tbody className="divide-y divide-line">
               {[
-                ["Runs on", "Google's servers", "Your GPU, in this tab"],
-                ["Key needed", "Yes — your own", "None"],
-                ["Cost", "Free tier, then Google's rates", "Your electricity"],
-                ["Your letter leaves this device", "Yes, to Google", "No"],
-                ["Works offline", "No", "Yes, once downloaded"],
-                ["Setup", "Paste a key", "One click, ~400 MB"],
-                ["Draft quality", "Full-length, well argued", "Shorter and blunter"],
-                ["Speed", "Seconds per step", "Depends on your GPU"],
-                ["Appeal deadline maths", "Reliable", "Check it by hand"],
-              ].map(([label, cloud, local]) => (
+                ["Runs on", "Google's servers", "OpenAI's servers", "Anthropic's servers", "Your GPU, in this tab"],
+                ["Key needed", "Yes — your own", "Yes — your own", "Yes — your own", "None"],
+                ["Cost", "Free tier, then Google's rates", "Billed to your OpenAI account", "Billed to your Anthropic account", "Your electricity"],
+                ["Your letter leaves this device", "Yes, to Google", "Yes, to OpenAI", "Yes, to Anthropic", "No"],
+                ["Works offline", "No", "No", "No", "Yes, once downloaded"],
+                ["Setup", "Paste a key", "Paste a key", "Paste a key", "One click, ~400 MB"],
+                ["Draft quality", "Full-length, well argued", "Full-length, well argued", "Full-length, well argued", "Shorter and blunter"],
+                ["Speed", "Seconds per step", "Seconds per step", "Seconds per step", "Depends on your GPU"],
+                ["Appeal deadline maths", "Reliable", "Reliable", "Reliable", "Check it by hand"],
+              ].map(([label, gemini, openai, claude, local]) => (
                 <tr key={label}>
                   <th scope="row" className="py-2.5 pr-4 text-left text-xs font-semibold text-ink">
                     {label}
                   </th>
-                  <td className="py-2.5 pr-4 text-muted">{cloud}</td>
+                  <td className="py-2.5 pr-4 text-muted">{gemini}</td>
+                  <td className="py-2.5 pr-4 text-muted">{openai}</td>
+                  <td className="py-2.5 pr-4 text-muted">{claude}</td>
                   <td className="py-2.5 text-muted">{local}</td>
                 </tr>
               ))}
@@ -176,7 +190,8 @@ export function AIPage({
           Choose, and download
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-muted">
-          Pick the cloud and paste a key, or pick a local model and press{" "}
+          Pick any cloud provider — Gemini, OpenAI or Anthropic — and paste its key, or pick a local
+          model and press{" "}
           <strong className="text-ink">Download &amp; use</strong> — the whole thing is one click and
           the browser keeps it for next time. The same panel sits inside the app, so you never have to
           come back here.
@@ -236,7 +251,12 @@ export function AIPage({
           with Overrule before anything downloads, so a stale entry fails with a sentence rather than a
           half-finished download.
         </p>
-        <div className="mt-4 overflow-x-auto">
+        <div
+          className="mt-4 overflow-x-auto rounded-lg"
+          role="region"
+          aria-label="Local models available for download, scrollable"
+          tabIndex={0}
+        >
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <caption className="sr-only">Local models available for download</caption>
             <thead>
@@ -298,12 +318,12 @@ export function AIPage({
       </section>
 
       <section className="card mt-10 p-5">
-        <h2 className="text-sm font-semibold">About that Gemini key</h2>
+        <h2 className="text-sm font-semibold">About cloud keys</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           A key typed into a page is a key anyone with devtools can read. That is a fair trade for your
           own laptop with your own key; it is not a fair way to host Overrule for other people. Before
-          you put this on a public domain for others to use, move the Gemini calls behind a server
-          function and keep the key in secret storage. Until then, use local models — they need no key
+          you put this on a public domain for others to use, move the cloud calls behind a server
+          function and keep each key in secret storage. Until then, use local models — they need no key
           at all.
         </p>
       </section>

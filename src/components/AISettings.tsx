@@ -543,7 +543,7 @@ export function AISettings({ config, onChange, disabled = false }: AISettingsPro
                         }
                       />
 
-                      <div className="min-w-[12rem] flex-1">
+                      <div className="min-w-0 flex-1 sm:min-w-[12rem]">
                         <label
                           htmlFor={`model-${base}`}
                           className="flex cursor-pointer flex-wrap items-center gap-1.5 text-sm font-semibold text-ink"
@@ -561,7 +561,7 @@ export function AISettings({ config, onChange, disabled = false }: AISettingsPro
                         <p className="mt-1 text-xs leading-relaxed text-muted">{model.caveat}</p>
                       </div>
 
-                      <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
                         {!isCached && !isLoaded && (
                           <button
                             type="button"
